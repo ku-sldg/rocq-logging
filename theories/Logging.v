@@ -1,5 +1,9 @@
 From Stdlib Require Import String.
 From EasyBakeCakeML.CakeML_Stdlib Require Import All.
+From RocqCandy Require Import Stringifiable.
+From RocqCandy.Monads Require Import ResultMonad.
+
+Local Open Scope string_scope.
 
 Inductive LogLevel : Type :=
 | Debug
@@ -7,6 +11,34 @@ Inductive LogLevel : Type :=
 | Warning
 | Error
 | Critical.
+
+Global Instance Stringifiable_LogLevel : Stringifiable LogLevel := {
+  to_string l := 
+    match l with
+    | Debug => "Debug"
+    | Info => "Info"
+    | Warning => "Warning"
+    | Error => "Error"
+    | Critical => "Critical"
+    end;
+  from_string s :=
+    match s with
+    | "Debug" => res Debug
+    | "Info" => res Info
+    | "Warning" => res Warning
+    | "Error" => res Error
+    | "Critical" => res Critical
+    | _ => err ("Invalid LogLevel string: '" ++ s ++ "', valid values are [ 'Debug', 'Info', 'Warning', 'Error', 'Critical' ].")
+    end;
+  canonical_stringification s := 
+      match s with 
+      | Debug => eq_refl
+      | Info => eq_refl
+      | Warning => eq_refl
+      | Error => eq_refl
+      | Critical => eq_refl
+      end
+}.
 
 Definition log_le (l1 l2 : LogLevel) : bool :=
   match l1, l2 with
